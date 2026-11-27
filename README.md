@@ -1,41 +1,46 @@
-World Layoffs: Data Cleaning with MySQL
+# World Layoffs: Data Cleaning with MySQL
 
-A SQL data cleaning project using a real-world dataset of company layoffs from around the world (starting 2021). The cleaned data is intended for a follow-up exploratory data analysis (EDA) project.
+A SQL data cleaning project on a real-world dataset of company layoffs (2021 onward). The cleaned data feeds a follow-up exploratory data analysis (EDA) project.
 
-Dataset
+## Dataset
 
-The raw data (layoffs.csv, ~2,360 rows) includes:
+| Column | Description |
+|--------|-------------|
+| `company` | Company that did the layoffs |
+| `location` | Company location |
+| `industry` | Industry of the company |
+| `total_laid_off` | Number of employees laid off |
+| `percentage_laid_off` | Share of the company laid off |
+| `date` | Date of the layoff |
+| `stage` | Funding stage (e.g. Series B, Post-IPO) |
+| `country` | Country |
+| `funds_raised_millions` | Funds raised (in millions) |
 
-Column	Description
-company	Company that did the layoffs
-location	Company location
-industry	Industry the company belongs to
-total_laid_off	Number of employees laid off
-percentage_laid_off	Share of the company laid off
-date	Date of the layoff
-stage	Funding stage (e.g. Series B, Post-IPO)
-country	Country
-funds_raised_millions	Funds raised (in millions)
-Tools
-MySQL
-MySQL Workbench (Table Data Import Wizard)
-Approach
+## Cleaning Steps
 
-The raw table is never modified. All work is done on a staging copy (layoffs_staging / layoffs_staging2) so mistakes can be undone.
+The raw table is never modified. All work is done on staging copies (`layoffs_staging`, `layoffs_staging2`).
 
-Remove duplicates: used ROW_NUMBER() OVER (PARTITION BY ...) across all columns in a CTE to find duplicates, then copied results into layoffs_staging2 with an extra row_num column so the duplicates could be deleted (MySQL can't delete from a CTE).
-Standardize data:
-Trimmed whitespace in company
-Merged variants (Crypto, CryptoCurrency, etc.) into a single Crypto industry
-Removed trailing periods from country (United States.)
-Converted date from text to a DATE type using STR_TO_DATE() and ALTER TABLE
-Handle NULL and blank values: converted blanks to NULLs, then populated missing industry values with a self-join on company and location.
-Remove unnecessary rows and columns: deleted rows where both total_laid_off and percentage_laid_off were NULL, and dropped the helper row_num column.
-SQL Concepts Used
+1. **Remove duplicates** using `ROW_NUMBER() OVER (PARTITION BY ...)` in a CTE
+2. **Standardize data**: trim whitespace, merge `Crypto` variants, remove trailing periods from `country`, convert `date` to `DATE`
+3. **Handle NULL and blank values**: convert blanks to NULLs, populate missing `industry` with a self-join
+4. **Remove unneeded rows and columns**: delete rows with no layoff data, drop `row_num`
 
-CTEs, window functions, self-joins, UPDATE with JOIN, TRIM, STR_TO_DATE, ALTER TABLE, DELETE.
+## Files
 
-How to Run
-Create a schema called world_layoffs.
-Import layoffs.csv into a table named layoffs with the Table Data Import Wizard.
-Run the cleaning script step by step.
+| File | Purpose |
+|------|---------|
+| `SQL Data Cleaning Project File.sql` | Full cleaning script |
+| `layoffs (1).csv` | Raw dataset |
+| `layoffs_insert.sql` | Loads the raw data |
+
+## How to Run
+
+1. Create a schema called `world_layoffs`.
+2. Import the CSV into a table named `layoffs`, or run `layoffs_insert.sql`.
+3. Run `SQL Data Cleaning Project File.sql` step by step.
+
+> If updates or deletes fail, turn off **Safe Updates** in Workbench (Edit > Preferences > SQL Editor) and restart.
+
+## Tools
+
+MySQL, MySQL Workbench
