@@ -1,46 +1,46 @@
-# World Layoffs: Data Cleaning with MySQL
+# World Layoffs: SQL Data Cleaning
 
-A SQL data cleaning project on a real-world dataset of company layoffs (2021 onward). The cleaned data feeds a follow-up exploratory data analysis (EDA) project.
+I cleaned a real dataset of company layoffs from around the world (2021 onward) using MySQL. This is the first project in my MySQL series, and I'll use the cleaned data for an exploratory analysis in the next one.
 
-## Dataset
+## The data
 
-| Column | Description |
-|--------|-------------|
-| `company` | Company that did the layoffs |
-| `location` | Company location |
-| `industry` | Industry of the company |
-| `total_laid_off` | Number of employees laid off |
+The raw file has about 2,360 rows with these columns:
+
+| Column | What it holds |
+|--------|---------------|
+| `company` | Company that had the layoffs |
+| `location` | Where the company is based |
+| `industry` | Industry the company is in |
+| `total_laid_off` | How many people were laid off |
 | `percentage_laid_off` | Share of the company laid off |
 | `date` | Date of the layoff |
-| `stage` | Funding stage (e.g. Series B, Post-IPO) |
+| `stage` | Funding stage, like Series B or Post-IPO |
 | `country` | Country |
-| `funds_raised_millions` | Funds raised (in millions) |
+| `funds_raised_millions` | Funds raised, in millions |
 
-## Cleaning Steps
+## What I did
 
-The raw table is never modified. All work is done on staging copies (`layoffs_staging`, `layoffs_staging2`).
+I didn't touch the raw table. I copied it into a staging table first, so if I broke something I could start over.
 
-1. **Remove duplicates** using `ROW_NUMBER() OVER (PARTITION BY ...)` in a CTE
-2. **Standardize data**: trim whitespace, merge `Crypto` variants, remove trailing periods from `country`, convert `date` to `DATE`
-3. **Handle NULL and blank values**: convert blanks to NULLs, populate missing `industry` with a self-join
-4. **Remove unneeded rows and columns**: delete rows with no layoff data, drop `row_num`
+1. **Duplicates:** There's no unique ID in this data, so I used `ROW_NUMBER()` partitioned over every column to spot repeats. MySQL won't delete from a CTE, so I put the results in a second staging table and deleted from there.
+2. **Standardizing:** Trimmed extra spaces in company names, merged the different spellings of "Crypto", removed a stray period from "United States.", and changed `date` from text to a real `DATE` column.
+3. **Nulls and blanks:** Turned blanks into NULLs, then filled in missing industries (like Airbnb) using other rows for the same company.
+4. **Cleanup:** Deleted rows with no layoff numbers at all, since they weren't useful for analysis, and dropped the helper `row_num` column.
 
 ## Files
 
-| File | Purpose |
-|------|---------|
-| `SQL Data Cleaning Project File.sql` | Full cleaning script |
-| `layoffs (1).csv` | Raw dataset |
-| `layoffs_insert.sql` | Loads the raw data |
+- `SQL Data Cleaning Project File.sql`: the full cleaning script
+- `layoffs (1).csv`: the raw data
+- `layoffs_insert.sql`: loads the raw data into MySQL
 
-## How to Run
+## Running it yourself
 
 1. Create a schema called `world_layoffs`.
-2. Import the CSV into a table named `layoffs`, or run `layoffs_insert.sql`.
-3. Run `SQL Data Cleaning Project File.sql` step by step.
+2. Import the CSV into a table called `layoffs` (or run `layoffs_insert.sql`).
+3. Run the cleaning script a step at a time.
 
-> If updates or deletes fail, turn off **Safe Updates** in Workbench (Edit > Preferences > SQL Editor) and restart.
+If your updates or deletes get blocked, turn off Safe Updates in Workbench (Edit > Preferences > SQL Editor) and restart it.
 
-## Tools
+## Built with
 
-MySQL, MySQL Workbench
+MySQL and MySQL Workbench
